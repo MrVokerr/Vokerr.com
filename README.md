@@ -17,14 +17,20 @@ Personal portfolio for Vokerr: a React + Vite SPA with a sliced wordmark hero, t
 | `npm run build` | `tsc` then Vite production build to `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | ESLint on `.ts`/`.tsx` |
+| `npm run test:local` | Every check, run on this machine: secret scan (if gitleaks is installed), audit, build, public output |
 | `npm run deploy` | Build, then `wrangler pages deploy dist --project-name=vokerrcom` |
+
+## Checks before a push
+
+Checks run locally, not on GitHub Actions. Turn the pre-push hook on once per clone with `git config core.hooksPath .githooks`; it then runs `npm run test:local` before every push. The Security checks workflow is manual only.
 
 ## Directory overview
 
-- `src/projects.ts` — the `PROJECTS` list (GitHub, MTG Keywords, MTG Hype, Commander Quest, Mossfall, MapleStory Sim, InfinityV, Fishing Game, Mineral-Z)
+- `src/projects.ts` — the `PROJECTS` list (GitHub, MTG Keywords, MTG Hype, Commander Quest, Hearth Defenders, InfinityV, MapleStory Sim)
 - `src/App.tsx` — UI (hero, filters, desktop index + stage, mobile cards)
 - `src/main.tsx` / `src/index.css` — React mount and global styles
 - `public/previews/` — card screenshots as WebP (`<id>-800.webp` and `<id>-lg.webp`) plus the MTG Keywords MP4 clip and its poster
+- A project with `previewSlides` shows several pictures as a slideshow (Hearth Defenders: `hearth-defenders-1` to `-5`). It moves on every 4.5 seconds, stops on hover or once a picture is picked, and does not move by itself with reduced motion
 - `public/_headers` / `public/_redirects` / `public/404.html` — Cloudflare Pages caching and SPA fallback
 - `wrangler.jsonc` — Cloudflare project name `vokerrcom` (Pages deploy still uses `--project-name=vokerrcom`; this file has no `pages_build_output_dir`)
 - `index.html` — app shell
