@@ -6,7 +6,7 @@ Personal portfolio for Vokerr: a React + Vite SPA with a sliced wordmark hero, t
 ## Quick Start
 
 1. Clone this repo and open it.
-2. Install Node **20** (see `.node-version`) and run `npm install`.
+2. Install Node **22** (see `.node-version`) and run `npm install`.
 3. Run `npm run dev` and open the printed local URL.
 
 ## Commands
@@ -17,7 +17,7 @@ Personal portfolio for Vokerr: a React + Vite SPA with a sliced wordmark hero, t
 | `npm run build` | `tsc` then Vite production build to `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | ESLint on `.ts`/`.tsx` |
-| `npm run test:local` | Every check, run on this machine: secret scan (if gitleaks is installed), audit, build, public output |
+| `npm run test:local` | Every check, run on this machine: secret scan, audit, lint, build, public output |
 | `npm run deploy` | Build, then `wrangler pages deploy dist --project-name=vokerrcom` |
 
 ## Checks before a push
@@ -37,7 +37,8 @@ Checks run locally, not on GitHub Actions. Turn the pre-push hook on once per cl
 
 ## Prerequisites
 
-- Node.js 20.10+ (repo pins `20.10.0`)
+- Node.js 22 (see `.node-version`)
+- [gitleaks](https://github.com/gitleaks/gitleaks) for `npm run test:local` (`winget install --id Gitleaks.Gitleaks` on Windows)
 - npm
 - Cloudflare Wrangler via `npx` for deploys (authenticated Wrangler account)
 
@@ -47,5 +48,5 @@ No env files. Deploy target is Cloudflare Pages project **vokerrcom**. Custom do
 
 ## Architecture
 
-Single-page React 18 app (Vite 5, TypeScript, Tailwind base styles, plain CSS in `src/index.css`). Animations are CSS-only and limited to `transform`/`opacity`; `prefers-reduced-motion` turns them off. Fonts (Big Shoulders, Archivo, JetBrains Mono) are self-hosted via Fontsource. Cards are data in `PROJECTS`. Only a project's screenshot and its **Visit site** / **GitHub** buttons open the project in a new tab; titles and the desktop index rows (buttons that select on hover, focus or click) only switch the preview, so tapping a title on a phone never jumps off the page. Hashed JS/CSS live under `/assets/`. `_redirects` serves `index.html` for unknown routes but **404s missing `/assets/*` and `/previews/*`** so a cache miss cannot return HTML with status 200 at a `.js` URL (browsers then refuse `type="module"` and the page stays blank). Immutable `Cache-Control` applies only to `/assets/*`.
+Single-page React 18 app (Vite 6, TypeScript, Tailwind base styles, plain CSS in `src/index.css`). Animations are CSS-only and limited to `transform`/`opacity`; `prefers-reduced-motion` turns them off. Fonts (Big Shoulders, Archivo, JetBrains Mono) are self-hosted via Fontsource. Cards are data in `PROJECTS`. Only a project's screenshot and its **Visit site** / **GitHub** buttons open the project in a new tab; titles and the desktop index rows (buttons that select on hover, focus or click) only switch the preview, so tapping a title on a phone never jumps off the page. Hashed JS/CSS live under `/assets/`. `_redirects` serves `index.html` for unknown routes but **404s missing `/assets/*` and `/previews/*`** so a cache miss cannot return HTML with status 200 at a `.js` URL (browsers then refuse `type="module"` and the page stays blank). Immutable `Cache-Control` applies only to `/assets/*`.
 <!-- update:auto:end -->
