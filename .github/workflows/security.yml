@@ -11,7 +11,7 @@ jobs:
   secrets-and-artifacts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
@@ -19,6 +19,7 @@ jobs:
         run: |
           VERSION=8.30.1
           curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tgz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tgz" | sha256sum -c -
           tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
           sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
           rm -f /tmp/gitleaks.tgz
@@ -30,14 +31,16 @@ jobs:
       - name: Gitleaks working tree (redacted, no report file)
         run: gitleaks detect --no-git --redact --no-banner --exit-code 1 --source .
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: '.node-version'
           cache: npm
 
       - run: npm ci
 
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high
+
+      - run: npm run lint
 
       - run: npm run build
 
