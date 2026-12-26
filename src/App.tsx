@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { FILTERS, PROJECTS, projectUrl, type Category, type Project } from './projects';
 
 /* ─── hooks ─────────────────────────────────────────── */
@@ -92,6 +92,99 @@ function Preview({ p, eager, sizes }: { p: Project; eager?: boolean; sizes: stri
       decoding="async"
       style={style}
     />
+  );
+}
+
+/* ─── Slideshow (projects with previewSlides) ───────── */
+const SLIDE_MS = 4500;
+
+/** Moves on by itself while on screen. Stops for reduced motion, while hovered, and for good once a slide is picked. */
+function useSlides(count: number) {
+  const box = useRef<HTMLDivElement>(null);
+  const reduceMotion = useMedia('(prefers-reduced-motion: reduce)');
+  const [index, setIndex] = useState(0);
+  const [seen, setSeen] = useState(0);
+  const [picked, setPicked] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || count < 2) return;
+    if (!('IntersectionObserver' in window)) { setOnScreen(true); return; }
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [count]);
+
+  const show = useCallback((i: number) => { setIndex(i); setSeen(s => Math.max(s, i)); }, []);
+
+  const playing = count > 1 && onScreen && !picked && !held && !reduceMotion;
+  useEffect(() => {
+    if (!playing) return;
+    const t = setInterval(() => {
+      const next = (index + 1) % count;
+      // Wait for a slow picture rather than fading to an empty frame.
+      const img = box.current?.querySelector<HTMLImageElement>(`[data-slide="${next}"]`);
+      if (img?.complete) show(next);
+    }, SLIDE_MS);
+    return () => clearInterval(t);
+  }, [playing, index, count, show]);
+
+  const pick = (i: number) => { setPicked(true); show(i); };
+  return { box, index, seen, pick, setHeld };
+}
+
+function Slides({ p, index, seen, eager, sizes }: { p: Project; index: number; seen: number; eager?: boolean; sizes: string }) {
+  const [w, h] = p.previewSize ?? [1600, 900];
+  return (
+    <div className="media slides">
+      {/* Only the pictures seen so far and the next one are loaded. */}
+      {p.previewSlides?.map((s, i) => i <= seen + 1 && (
+        <img
+          key={s.src}
+          className="slide"
+          data-slide={i}
+          data-on={i === index || undefined}
+          src={`${s.src}-800.webp`}
+          srcSet={`${s.src}-800.webp 800w, ${s.src}-lg.webp ${w}w`}
+          sizes={sizes}
+          width={w}
+          height={h}
+          alt={s.alt}
+          aria-hidden={i !== index || undefined}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          style={{ objectPosition: p.previewObjectPosition }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** The framed preview, linked to the project. The slide buttons sit beside the link, not inside it. */
+function Frame({ p, eager, sizes, hidden, children }: {
+  p: Project; eager?: boolean; sizes: string; hidden?: boolean; children?: ReactNode;
+}) {
+  const count = p.previewSlides?.length ?? 0;
+  const { box, index, seen, pick, setHeld } = useSlides(count);
+  return (
+    <div className="frame-box" ref={box} onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
+      <a className="frame" href={projectUrl(p) ?? undefined} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden={hidden}>
+        {count > 1
+          ? <Slides p={p} index={index} seen={seen} eager={eager} sizes={sizes} />
+          : <Preview p={p} eager={eager} sizes={sizes} />}
+        <span className="wipe" aria-hidden />
+        {children}
+      </a>
+      {count > 1 && (
+        <div className="slide-nav" role="group" aria-label={`${p.title} pictures`}>
+          {p.previewSlides?.map((s, i) => (
+            <button key={s.src} type="button" aria-label={`Picture ${i + 1} of ${count}`} aria-pressed={i === index} onClick={() => pick(i)} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -232,13 +325,9 @@ function IndexList({ visible, active, setActive }: {
 }
 
 function Stage({ p }: { p: Project }) {
-  const url = projectUrl(p);
   return (
     <aside className="stage" style={accentStyle(p)} aria-live="polite" aria-label={`${p.title} details`}>
-      <a className="frame" href={url ?? undefined} target="_blank" rel="noopener noreferrer" tabIndex={-1} key={p.id}>
-        <Preview p={p} eager sizes="(min-width: 1400px) 800px, 58vw" />
-        <span className="wipe" aria-hidden />
-      </a>
+      <Frame key={p.id} p={p} eager sizes="(min-width: 1400px) 800px, 58vw" />
       {/* Every project's text is laid out in the same grid cell (only the active one visible),
           so the panel is always as tall as the longest entry and never resizes on hover. */}
       <div className="stage-bodies">
@@ -270,14 +359,11 @@ function StageBody({ p, ghost }: { p: Project; ghost?: boolean }) {
 /* ─── Mobile / narrow: stacked cards ────────────────── */
 function Card({ p, i }: { p: Project; i: number }) {
   const ref = useReveal<HTMLLIElement>();
-  const url = projectUrl(p);
   return (
     <li className="card" ref={ref} data-card={p.id} style={{ ...accentStyle(p), '--i': i } as CSSProperties}>
-      <a className="frame" href={url ?? undefined} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden>
-        <Preview p={p} eager={i === 0} sizes="(min-width: 640px) 600px, 100vw" />
-        <span className="wipe" />
+      <Frame p={p} eager={i === 0} sizes="(min-width: 640px) 600px, 100vw" hidden>
         <span className="badge card-badge">{p.badge}</span>
-      </a>
+      </Frame>
       <div className="card-body">
         <h3 className="card-title">{p.title}</h3>
         <p className="card-desc">{p.desc}</p>

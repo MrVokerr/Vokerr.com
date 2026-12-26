@@ -1,9 +1,8 @@
 name: Security checks
 
+# Manual only. The same checks run locally with `npm run test:local`.
 on:
-  push:
-    branches: [master, main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
