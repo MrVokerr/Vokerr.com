@@ -327,7 +327,7 @@ function IndexList({ visible, active, setActive }: {
 function Stage({ p }: { p: Project }) {
   return (
     <aside className="stage" style={accentStyle(p)} aria-live="polite" aria-label={`${p.title} details`}>
-      <Frame key={p.id} p={p} eager sizes="(min-width: 1400px) 800px, 58vw" />
+      <Frame key={p.id} p={p} eager sizes="(min-width: 1400px) min(800px, 58svh), min(58vw, 58svh)" />
       {/* Every project's text is laid out in the same grid cell (only the active one visible),
           so the panel is always as tall as the longest entry and never resizes on hover. */}
       <div className="stage-bodies">

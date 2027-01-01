@@ -26,7 +26,7 @@ Checks run locally, not on GitHub Actions. Turn the pre-push hook on once per cl
 
 ## Directory overview
 
-- `src/projects.ts` — the `PROJECTS` list (GitHub, MTG Keywords, MTG Hype, Commander Quest, Hearth Defenders, InfinityV, MapleStory Sim)
+- `src/projects.ts` — the `PROJECTS` list (GitHub, MTG Keywords, MTG Hype, Hearth Defenders, InfinityV, MapleStory Sim)
 - `src/App.tsx` — UI (hero, filters, desktop index + stage, mobile cards)
 - `src/main.tsx` / `src/index.css` — React mount and global styles
 - `public/previews/` — card screenshots as WebP (`<id>-800.webp` and `<id>-lg.webp`) plus the MTG Keywords MP4 clip and its poster
